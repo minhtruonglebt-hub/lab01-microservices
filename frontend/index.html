@@ -32,7 +32,7 @@
 
   <div class="diagram">
     <div class="box p"><strong>Product Service</strong><br>Port 8081<br>Tải danh sách</div>
-    <div class="box o"><strong>Order Service</strong><br>Port 8082<br>Tìm theo ID (Order Service gọi Product Service qua REST API)</div>
+    <div class="box o"><strong>Order Service</strong><br>Port 8082<br>Quản lý đơn hàng và giỏ hàng</div>
   </div>
 
   <div class="card">
@@ -46,7 +46,7 @@
   </div>
 
   <div class="card">
-    <h2>Tìm sản phẩm thông qua Order Service</h2>
+    <h2>Tìm sản phẩm theo ID</h2>
 
     <input type="number"
            id="productId"
@@ -104,7 +104,7 @@ async function findProduct() {
 
   try {
     const response = await fetch(
-      `http://localhost:8082/api/orders/product/${id}`
+      `http://localhost:8081/api/products/${id}`
     );
 
     if (response.status === 404) {
