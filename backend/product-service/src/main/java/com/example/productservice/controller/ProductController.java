@@ -1,6 +1,7 @@
 package com.example.productservice.controller;
 
-import com.example.productservice.entity.Product;
+import com.example.productservice.dto.ProductRequest;
+import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,23 +22,23 @@ public class ProductController {
 
     // GET /api/products?keyword=chuot&categoryId=1
     @GetMapping
-    public List<Product> getAll(@RequestParam(required = false) String keyword,
-                                @RequestParam(required = false) Long categoryId) {
+    public List<ProductResponse> getAll(@RequestParam(required = false) String keyword,
+                                        @RequestParam(required = false) Long categoryId) {
         return service.getAll(keyword, categoryId);
     }
 
     @GetMapping("/{id}")
-    public Product getById(@PathVariable Long id) {
+    public ProductResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Product> create(@Valid @RequestBody Product product) {
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductRequest product) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(product));
     }
 
     @PutMapping("/{id}")
-    public Product update(@PathVariable Long id, @Valid @RequestBody Product product) {
+    public ProductResponse update(@PathVariable Long id, @Valid @RequestBody ProductRequest product) {
         return service.update(id, product);
     }
 

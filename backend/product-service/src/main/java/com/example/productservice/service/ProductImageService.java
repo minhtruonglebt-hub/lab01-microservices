@@ -1,16 +1,16 @@
 package com.example.productservice.service;
 
-import com.example.productservice.entity.Product;
 import com.example.productservice.entity.ProductImage;
+import com.example.productservice.dto.ProductImageRequest;
+import com.example.productservice.dto.ProductImageResponse;
 import com.example.productservice.exception.ResourceNotFoundException;
 import com.example.productservice.repository.ProductImageRepository;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
 public class ProductImageService {
-
     private final ProductImageRepository repository;
     private final ProductService productService;
 
@@ -19,31 +19,40 @@ public class ProductImageService {
         this.productService = productService;
     }
 
-    public List<ProductImage> getByProduct(Long productId) {
-        productService.getById(productId); // 404 nếu sản phẩm không tồn tại
-        return repository.findByProductId(productId);
+    @Transactional(readOnly = true)
+    public List<ProductImageResponse> getByProduct(Long productId) {
+        productService.getEntityById(productId);
+        return repository.findByProductId(productId).stream().map(this::toResponse).toList();
     }
 
-    public ProductImage create(Long productId, ProductImage image) {
-        Product product = productService.getById(productId);
-        image.setId(null);
-        image.setProduct(product);
-        return repository.save(image);
+    @Transactional
+    public ProductImageResponse create(Long productId, ProductImageRequest request) {
+        ProductImage image = new ProductImage();
+        image.setProduct(productService.getEntityById(productId));
+        apply(image, request);
+        return toResponse(repository.save(image));
     }
 
-    public ProductImage update(Long id, ProductImage data) {
-        ProductImage img = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ảnh id=" + id));
-        img.setImageUrl(data.getImageUrl());
-        if (data.getPrimaryImage() != null) {
-            img.setPrimaryImage(data.getPrimaryImage());
-        }
-        return repository.save(img);
+    @Transactional
+    public ProductImageResponse update(Long id, ProductImageRequest request) {
+        ProductImage image = entity(id);
+        apply(image, request);
+        return toResponse(repository.save(image));
     }
 
-    public void delete(Long id) {
-        ProductImage img = repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ảnh id=" + id));
-        repository.delete(img);
+    @Transactional
+    public void delete(Long id) { repository.delete(entity(id)); }
+
+    private ProductImage entity(Long id) {
+        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy ảnh id=" + id));
+    }
+
+    private void apply(ProductImage image, ProductImageRequest request) {
+        image.setImageUrl(request.imageUrl().trim());
+        if (request.primaryImage() != null) image.setPrimaryImage(request.primaryImage());
+    }
+
+    private ProductImageResponse toResponse(ProductImage image) {
+        return new ProductImageResponse(image.getId(), image.getImageUrl(), image.getPrimaryImage());
     }
 }

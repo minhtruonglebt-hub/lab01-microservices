@@ -1,0 +1,1044 @@
+{
+  "info": {
+    "name": "Sân Cỏ Sport - Lab 03",
+    "description": "Chạy toàn bộ theo thứ tự. Collection tạo dữ liệu thực hành có ID riêng rồi xóa các bản ghi đó ở cuối. Thông báo RabbitMQ có thể xuất hiện sau vài giây; nếu chưa có hãy gửi lại yêu cầu xem thông báo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "productBase",
+      "value": "http://localhost:8081/api"
+    },
+    {
+      "key": "orderBase",
+      "value": "http://localhost:8082/api"
+    },
+    {
+      "key": "notificationBase",
+      "value": "http://localhost:8083/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Loại hàng và thương hiệu",
+      "item": [
+        {
+          "name": "Tạo loại hàng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "[\"labCategoryId\",\"labBrandId\",\"labProductId\",\"labImageId\",\"labOrderId\"].forEach(k => pm.collectionVariables.unset(k));",
+                  "pm.collectionVariables.set(\"labRun\", Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"labCategoryId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Loại Lab03 {{labRun}}\",\n  \"description\": \"Dữ liệu thực hành Lab 03\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách loại hàng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/categories"
+          }
+        },
+        {
+          "name": "Chi tiết loại hàng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labCategoryId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/categories/{{labCategoryId}}"
+          }
+        },
+        {
+          "name": "Sửa loại hàng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labCategoryId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/categories/{{labCategoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Loại Lab03 {{labRun}}\",\n  \"description\": \"Đã cập nhật\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tạo thương hiệu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"labBrandId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/brands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hãng Lab03 {{labRun}}\",\n  \"description\": \"Dữ liệu thực hành Lab 03\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách thương hiệu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/brands"
+          }
+        },
+        {
+          "name": "Chi tiết thương hiệu",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labBrandId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/brands/{{labBrandId}}"
+          }
+        },
+        {
+          "name": "Sửa thương hiệu",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labBrandId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/brands/{{labBrandId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hãng Lab03 {{labRun}}\",\n  \"description\": \"Đã cập nhật\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Sản phẩm và ảnh",
+      "item": [
+        {
+          "name": "Tạo sản phẩm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labCategoryId\",\"labBrandId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"labProductId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bóng Lab03 {{labRun}}\",\n  \"description\": \"Sản phẩm thực hành\",\n  \"price\": 100000,\n  \"quantity\": 20,\n  \"active\": true,\n  \"categoryId\": {{labCategoryId}},\n  \"brandId\": {{labBrandId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách sản phẩm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/products"
+          }
+        },
+        {
+          "name": "Chi tiết sản phẩm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/products/{{labProductId}}"
+          }
+        },
+        {
+          "name": "Sửa sản phẩm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\",\"labCategoryId\",\"labBrandId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/products/{{labProductId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bóng Lab03 {{labRun}}\",\n  \"description\": \"Sản phẩm thực hành\",\n  \"price\": 110000,\n  \"quantity\": 20,\n  \"active\": true,\n  \"categoryId\": {{labCategoryId}},\n  \"brandId\": {{labBrandId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Giá không hợp lệ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labCategoryId\",\"labBrandId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bóng Lab03 {{labRun}}\",\n  \"description\": \"Sản phẩm thực hành\",\n  \"price\": -1,\n  \"quantity\": 20,\n  \"active\": true,\n  \"categoryId\": {{labCategoryId}},\n  \"brandId\": {{labBrandId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Thêm ảnh",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"labImageId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/products/{{labProductId}}/images",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageUrl\": \"https://example.com/lab03.png\",\n  \"primaryImage\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách ảnh",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{productBase}}/products/{{labProductId}}/images"
+          }
+        },
+        {
+          "name": "Sửa ảnh",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labImageId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{productBase}}/product-images/{{labImageId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageUrl\": \"https://example.com/lab03-updated.png\",\n  \"primaryImage\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. RestClient và đặt hàng",
+      "item": [
+        {
+          "name": "Order gọi Product Service",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orderBase}}/orders/product/{{labProductId}}"
+          }
+        },
+        {
+          "name": "Tạo đơn hàng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"labOrderId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orderBase}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Khách Lab03\",\n  \"customerPhone\": \"0000000000\",\n  \"shippingAddress\": \"Địa chỉ thực hành\",\n  \"items\": [\n    {\n      \"productId\": {{labProductId}},\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Danh sách đơn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orderBase}}/orders"
+          }
+        },
+        {
+          "name": "Chi tiết đơn",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labOrderId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orderBase}}/orders/{{labOrderId}}"
+          }
+        },
+        {
+          "name": "Sửa đơn chờ xác nhận",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labOrderId\",\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orderBase}}/orders/{{labOrderId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Khách Lab03\",\n  \"customerPhone\": \"0000000000\",\n  \"shippingAddress\": \"Địa chỉ thực hành\",\n  \"items\": [\n    {\n      \"productId\": {{labProductId}},\n      \"quantity\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hủy đơn",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labOrderId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orderBase}}/orders/{{labOrderId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Xem thông báo RabbitMQ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labOrderId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{notificationBase}}/notifications/{{labOrderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Xóa dữ liệu vừa tạo",
+      "item": [
+        {
+          "name": "Xóa đơn đã hủy",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labOrderId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{orderBase}}/orders/{{labOrderId}}"
+          }
+        },
+        {
+          "name": "Xóa ảnh",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labImageId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{productBase}}/product-images/{{labImageId}}"
+          }
+        },
+        {
+          "name": "Xóa sản phẩm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labProductId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{productBase}}/products/{{labProductId}}"
+          }
+        },
+        {
+          "name": "Xóa thương hiệu",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labBrandId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{productBase}}/brands/{{labBrandId}}"
+          }
+        },
+        {
+          "name": "Xóa loại hàng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const required = [\"labCategoryId\"];",
+                  "if (required.some(k => !pm.collectionVariables.get(k))) {",
+                  "  console.warn(\"Thiếu ID của dữ liệu Lab 03, hãy chạy từ đầu collection.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{productBase}}/categories/{{labCategoryId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

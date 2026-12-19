@@ -6,6 +6,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -27,6 +30,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> notFound(ResourceNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(HttpClientErrorException.NotFound.class)
+    public ResponseEntity<Map<String, Object>> productNotFound(HttpClientErrorException.NotFound ex) {
+        return build(HttpStatus.NOT_FOUND, "Không tìm thấy sản phẩm trong Product Service");
+    }
+
+    @ExceptionHandler(ResourceAccessException.class)
+    public ResponseEntity<Map<String, Object>> serviceUnavailable(ResourceAccessException ex) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "Product Service hiện không khả dụng");
+    }
+
+    @ExceptionHandler(RestClientResponseException.class)
+    public ResponseEntity<Map<String, Object>> remoteError(RestClientResponseException ex) {
+        return build(HttpStatus.BAD_GATEWAY, "Product Service trả về lỗi: " + ex.getStatusCode().value());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

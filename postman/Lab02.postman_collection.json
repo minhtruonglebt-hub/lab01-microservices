@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Lab02 - Microservices CRUD",
+    "name": "Lab03 - San Co Sport Microservices",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -326,7 +326,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Lab02-{{runId}} Mouse\",\n  \"description\": \"Chuột không dây\",\n  \"price\": 150000,\n  \"quantity\": 50,\n  \"active\": true,\n  \"category\": {\n    \"id\": {{categoryId}}\n  },\n  \"brand\": {\n    \"id\": {{brandId}}\n  }\n}",
+                  "raw": "{\n  \"name\": \"Lab02-1 Mouse\",\n  \"description\": \"Chuột không dây\",\n  \"price\": 150000,\n  \"quantity\": 50,\n  \"active\": true,\n  \"categoryId\": {{categoryId}},\n  \"brandId\": {{brandId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -383,7 +383,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Lab02-{{runId}} Mouse\",\n  \"description\": \"Chuột không dây\",\n  \"price\": 175000,\n  \"quantity\": 50,\n  \"active\": true,\n  \"category\": {\n    \"id\": {{categoryId}}\n  },\n  \"brand\": {\n    \"id\": {{brandId}}\n  }\n}",
+                  "raw": "{\n  \"name\": \"Lab02-1 Mouse\",\n  \"description\": \"Chuột không dây\",\n  \"price\": 175000,\n  \"quantity\": 50,\n  \"active\": true,\n  \"categoryId\": {{categoryId}},\n  \"brandId\": {{brandId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -418,7 +418,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Lab02-{{runId}} Mouse\",\n  \"description\": \"Chuột không dây\",\n  \"price\": -1,\n  \"quantity\": 50,\n  \"active\": true,\n  \"category\": {\n    \"id\": {{brandId}}\n  },\n  \"brand\": {\n    \"id\": 1\n  }\n}",
+                  "raw": "{\n  \"name\": \"Lab02-1 Mouse\",\n  \"description\": \"Chuột không dây\",\n  \"price\": -1,\n  \"quantity\": 50,\n  \"active\": true,\n  \"categoryId\": {{categoryId}},\n  \"brandId\": {{brandId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -500,7 +500,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"imageUrl\": \"https://example.com/mouse.jpg\",\n  \"primaryImage\": true\n}",
+                  "raw": "{\n  \"imageUrl\": \"https://example.com/mouse.jpg\",\n  \"primaryImage\": true,\n  \"categoryId\": {{categoryId}},\n  \"brandId\": {{brandId}}\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -712,7 +712,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customerId\": {{testCustomerId}},\n  \"customerName\": \"Nguyễn Văn A\",\n  \"customerPhone\": \"0901234567\",\n  \"shippingAddress\": \"12 Nguyễn Huệ, Q1, TP.HCM\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Mouse\",\n      \"unitPrice\": 150000,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"productName\": \"Keyboard\",\n      \"unitPrice\": 250000,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "raw": "{\n  \"customerId\": {{testCustomerId}},\n  \"customerName\": \"Nguyễn Văn A\",\n  \"customerPhone\": \"0901234567\",\n  \"shippingAddress\": \"12 Nguyễn Huệ, Q1, TP.HCM\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"quantity\": 1\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -769,7 +769,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"customerId\": {{testCustomerId}},\n  \"customerName\": \"Nguyễn Văn A\",\n  \"customerPhone\": \"0901234567\",\n  \"shippingAddress\": \"99 Lê Lợi, Q1, TP.HCM\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"productName\": \"Mouse\",\n      \"unitPrice\": 150000,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"productName\": \"Keyboard\",\n      \"unitPrice\": 250000,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "raw": "{\n  \"customerId\": {{testCustomerId}},\n  \"customerName\": \"Nguyễn Văn A\",\n  \"customerPhone\": \"0901234567\",\n  \"shippingAddress\": \"99 Lê Lợi, Q1, TP.HCM\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"quantity\": 1\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"

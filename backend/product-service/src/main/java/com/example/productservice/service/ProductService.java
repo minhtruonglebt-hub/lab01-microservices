@@ -1,11 +1,15 @@
 package com.example.productservice.service;
 
 import com.example.productservice.entity.Product;
+import com.example.productservice.entity.ProductImage;
+import com.example.productservice.dto.ProductRequest;
+import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.exception.ResourceNotFoundException;
 import com.example.productservice.repository.BrandRepository;
 import com.example.productservice.repository.CategoryRepository;
 import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -25,67 +29,79 @@ public class ProductService {
     }
 
     /** Lấy danh sách, có thể tìm theo tên và/hoặc lọc theo loại. */
-    public List<Product> getAll(String keyword, Long categoryId) {
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getAll(String keyword, Long categoryId) {
         boolean hasKeyword = keyword != null && !keyword.isBlank();
+        List<Product> products;
         if (hasKeyword && categoryId != null) {
-            return repository.findByNameContainingIgnoreCaseAndCategoryId(keyword.trim(), categoryId);
+            products = repository.findByNameContainingIgnoreCaseAndCategoryId(keyword.trim(), categoryId);
+        } else if (hasKeyword) {
+            products = repository.findByNameContainingIgnoreCase(keyword.trim());
+        } else if (categoryId != null) {
+            products = repository.findByCategoryId(categoryId);
+        } else {
+            products = repository.findAll();
         }
-        if (hasKeyword) {
-            return repository.findByNameContainingIgnoreCase(keyword.trim());
-        }
-        if (categoryId != null) {
-            return repository.findByCategoryId(categoryId);
-        }
-        return repository.findAll();
+        return products.stream().map(this::toResponse).toList();
     }
 
-    public Product getById(Long id) {
+    @Transactional(readOnly = true)
+    public ProductResponse getById(Long id) {
+        return toResponse(getEntityById(id));
+    }
+
+    @Transactional
+    public ProductResponse create(ProductRequest request) {
+        Product product = new Product();
+        apply(product, request);
+        return toResponse(repository.save(product));
+    }
+
+    @Transactional
+    public ProductResponse update(Long id, ProductRequest request) {
+        Product product = getEntityById(id);
+        apply(product, request);
+        return toResponse(repository.save(product));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        repository.delete(getEntityById(id));
+    }
+
+    @Transactional(readOnly = true)
+    public Product getEntityById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm id=" + id));
     }
 
-    public Product create(Product product) {
-        product.setId(null);
-        resolveRelations(product);
-        return repository.save(product);
+    private void apply(Product product, ProductRequest request) {
+        product.setName(request.name().trim());
+        product.setDescription(request.description());
+        product.setPrice(request.price());
+        product.setQuantity(request.quantity());
+        product.setActive(request.active() == null ? true : request.active());
+        product.setCategory(categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại sản phẩm id=" + request.categoryId())));
+        product.setBrand(brandRepository.findById(request.brandId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thương hiệu id=" + request.brandId())));
     }
 
-    public Product update(Long id, Product data) {
-        Product p = getById(id);
-        p.setName(data.getName());
-        p.setDescription(data.getDescription());
-        p.setPrice(data.getPrice());
-        p.setQuantity(data.getQuantity());
-        if (data.getActive() != null) {
-            p.setActive(data.getActive());
-        }
-        p.setCategory(data.getCategory());
-        p.setBrand(data.getBrand());
-        resolveRelations(p);
-        return repository.save(p);
-    }
-
-    public void delete(Long id) {
-        repository.delete(getById(id));
+    private ProductResponse toResponse(Product product) {
+        return new ProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getPrice(),
+                product.getQuantity(),
+                product.getActive(),
+                product.getCategory() == null ? null : product.getCategory().getId(),
+                product.getCategory() == null ? null : product.getCategory().getName(),
+                product.getBrand() == null ? null : product.getBrand().getId(),
+                product.getBrand() == null ? null : product.getBrand().getName(),
+                product.getImages().stream().map(ProductImage::getImageUrl).toList()
+        );
     }
 
     /** Kiểm tra category/brand gửi lên có tồn tại trong DB không. */
-    private void resolveRelations(Product p) {
-        if (p.getCategory() != null) {
-            Long cid = p.getCategory().getId();
-            if (cid == null) {
-                throw new IllegalArgumentException("category phải có id");
-            }
-            p.setCategory(categoryRepository.findById(cid)
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy loại sản phẩm id=" + cid)));
-        }
-        if (p.getBrand() != null) {
-            Long bid = p.getBrand().getId();
-            if (bid == null) {
-                throw new IllegalArgumentException("brand phải có id");
-            }
-            p.setBrand(brandRepository.findById(bid)
-                    .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy thương hiệu id=" + bid)));
-        }
-    }
 }

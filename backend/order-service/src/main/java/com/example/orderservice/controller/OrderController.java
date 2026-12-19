@@ -1,6 +1,8 @@
 package com.example.orderservice.controller;
 
-import com.example.orderservice.entity.Order;
+import com.example.orderservice.dto.OrderRequest;
+import com.example.orderservice.dto.OrderResponse;
+import com.example.orderservice.dto.ProductResponse;
 import com.example.orderservice.entity.OrderStatus;
 import com.example.orderservice.service.OrderService;
 import jakarta.validation.Valid;
@@ -23,29 +25,32 @@ public class OrderController {
 
     // GET /api/orders?status=PENDING  hoặc  ?customerId=1
     @GetMapping
-    public List<Order> getAll(@RequestParam(required = false) OrderStatus status,
+    public List<OrderResponse> getAll(@RequestParam(required = false) OrderStatus status,
                               @RequestParam(required = false) Long customerId) {
         return service.getAll(status, customerId);
     }
 
     @GetMapping("/{id}")
-    public Order getById(@PathVariable Long id) {
+    public OrderResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
+    @GetMapping("/product/{id}")
+    public ProductResponse getProduct(@PathVariable Long id) { return service.getProduct(id); }
+
     @PostMapping
-    public ResponseEntity<Order> create(@Valid @RequestBody Order order) {
+    public ResponseEntity<OrderResponse> create(@Valid @RequestBody OrderRequest order) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(order));
     }
 
     @PutMapping("/{id}")
-    public Order update(@PathVariable Long id, @Valid @RequestBody Order order) {
+    public OrderResponse update(@PathVariable Long id, @Valid @RequestBody OrderRequest order) {
         return service.update(id, order);
     }
 
     // PATCH /api/orders/{id}/status   body: {"status":"CONFIRMED"}
     @PatchMapping("/{id}/status")
-    public Order updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
+    public OrderResponse updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
         String value = body.get("status");
         if (value == null) {
             throw new IllegalArgumentException("Thiếu trường status");

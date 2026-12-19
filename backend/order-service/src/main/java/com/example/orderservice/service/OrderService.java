@@ -3,6 +3,10 @@ package com.example.orderservice.service;
 import com.example.orderservice.entity.Order;
 import com.example.orderservice.entity.OrderItem;
 import com.example.orderservice.entity.OrderStatus;
+import com.example.orderservice.entity.OrderCreatedOutbox;
+import com.example.orderservice.repository.OrderCreatedOutboxRepository;
+import com.example.orderservice.client.ProductClient;
+import com.example.orderservice.dto.*;
 import com.example.orderservice.exception.ResourceNotFoundException;
 import com.example.orderservice.repository.OrderRepository;
 import org.springframework.data.domain.Sort;
@@ -27,89 +31,81 @@ public class OrderService {
     );
 
     private final OrderRepository repository;
+    private final ProductClient productClient;
+    private final OrderCreatedOutboxRepository outbox;
 
-    public OrderService(OrderRepository repository) {
+    public OrderService(OrderRepository repository, ProductClient productClient, OrderCreatedOutboxRepository outbox) {
         this.repository = repository;
+        this.productClient = productClient;
+        this.outbox = outbox;
     }
 
-    public List<Order> getAll(OrderStatus status, Long customerId) {
+    public List<OrderResponse> getAll(OrderStatus status, Long customerId) {
+        List<Order> rows;
         if (status != null && customerId != null) {
-            return repository.findByStatusAndCustomerIdOrderByCreatedAtDesc(status, customerId);
-        }
-        if (status != null) {
-            return repository.findByStatusOrderByCreatedAtDesc(status);
-        }
-        if (customerId != null) {
-            return repository.findByCustomerIdOrderByCreatedAtDesc(customerId);
-        }
-        return repository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+            rows = repository.findByStatusAndCustomerIdOrderByCreatedAtDesc(status, customerId);
+        } else if (status != null) rows = repository.findByStatusOrderByCreatedAtDesc(status);
+        else if (customerId != null) rows = repository.findByCustomerIdOrderByCreatedAtDesc(customerId);
+        else rows = repository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"));
+        return rows.stream().map(this::toResponse).toList();
     }
 
-    public Order getById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng id=" + id));
-    }
+    public OrderResponse getById(Long id) { return toResponse(entity(id)); }
+    public ProductResponse getProduct(Long id) { return productClient.getProduct(id); }
 
     @Transactional
-    public Order create(Order order) {
-        if (order.getItems() == null || order.getItems().isEmpty()) {
-            throw new IllegalArgumentException("Đơn hàng phải có ít nhất 1 sản phẩm");
-        }
-        order.setId(null);
-        order.setStatus(OrderStatus.PENDING);
-        prepareItems(order);
-        return repository.save(order);
+    public OrderResponse create(OrderRequest request) {
+        Order order = new Order(); applyCustomer(order, request); order.setStatus(OrderStatus.PENDING);
+        prepareItems(order, request.items());
+        Order saved = repository.save(order);
+        outbox.save(new OrderCreatedOutbox(saved.getId()));
+        return toResponse(saved);
     }
 
     /** Chỉ sửa được khi đơn còn ở trạng thái PENDING. */
     @Transactional
-    public Order update(Long id, Order data) {
-        Order order = getById(id);
+    public OrderResponse update(Long id, OrderRequest data) {
+        Order order = entity(id);
         if (order.getStatus() != OrderStatus.PENDING) {
             throw new IllegalStateException("Chỉ được sửa đơn hàng ở trạng thái PENDING");
         }
-        if (data.getItems() == null || data.getItems().isEmpty()) {
-            throw new IllegalArgumentException("Đơn hàng phải có ít nhất 1 sản phẩm");
-        }
-        order.setCustomerId(data.getCustomerId());
-        order.setCustomerName(data.getCustomerName());
-        order.setCustomerPhone(data.getCustomerPhone());
-        order.setShippingAddress(data.getShippingAddress());
-
+        applyCustomer(order, data);
         order.getItems().clear();               // orphanRemoval xóa chi tiết cũ
-        order.getItems().addAll(data.getItems());
-        prepareItems(order);
-        return repository.save(order);
+        prepareItems(order, data.items());
+        return toResponse(repository.save(order));
     }
 
     @Transactional
-    public Order updateStatus(Long id, OrderStatus newStatus) {
-        Order order = getById(id);
+    public OrderResponse updateStatus(Long id, OrderStatus newStatus) {
+        Order order = entity(id);
         if (!TRANSITIONS.get(order.getStatus()).contains(newStatus)) {
             throw new IllegalStateException(
                     "Không thể chuyển trạng thái từ " + order.getStatus() + " sang " + newStatus);
         }
         order.setStatus(newStatus);
-        return repository.save(order);
+        return toResponse(repository.save(order));
     }
 
     public void delete(Long id) {
-        Order order = getById(id);
+        Order order = entity(id);
         if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.CANCELLED) {
             throw new IllegalStateException("Chỉ xóa được đơn PENDING hoặc CANCELLED");
         }
         repository.delete(order);
     }
 
-    /** Gắn order cho từng item, tính thành tiền và tổng tiền ở phía server. */
-    private void prepareItems(Order order) {
+    private Order entity(Long id) { return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng id=" + id)); }
+    private void applyCustomer(Order o, OrderRequest r) { o.setCustomerId(r.customerId()); o.setCustomerName(r.customerName()); o.setCustomerPhone(r.customerPhone()); o.setShippingAddress(r.shippingAddress()); }
+    private void prepareItems(Order order, List<OrderItemRequest> requests) {
         BigDecimal total = BigDecimal.ZERO;
-        for (OrderItem item : order.getItems()) {
-            item.setId(null);
-            item.setOrder(order);
-            item.setSubtotal(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
-            total = total.add(item.getSubtotal());
+        for (OrderItemRequest request : requests) {
+            var product = productClient.getProduct(request.productId());
+            if (!Boolean.TRUE.equals(product.active())) throw new IllegalStateException("Sản phẩm đã ngừng bán: " + product.name());
+            if (product.quantity() == null || product.quantity() < request.quantity()) throw new IllegalStateException("Sản phẩm không đủ tồn kho: " + product.name());
+            OrderItem item = new OrderItem(); item.setOrder(order); item.setProductId(product.id()); item.setProductName(product.name()); item.setUnitPrice(product.price()); item.setQuantity(request.quantity());
+            item.setSubtotal(product.price().multiply(BigDecimal.valueOf(request.quantity()))); order.getItems().add(item); total = total.add(item.getSubtotal());
         }
         order.setTotalAmount(total);
     }
+    private OrderResponse toResponse(Order o) { return new OrderResponse(o.getId(), o.getCustomerId(), o.getCustomerName(), o.getCustomerPhone(), o.getShippingAddress(), o.getStatus(), o.getTotalAmount(), o.getCreatedAt(), o.getItems().stream().map(i -> new OrderItemResponse(i.getId(), i.getProductId(), i.getProductName(), i.getUnitPrice(), i.getQuantity(), i.getSubtotal())).toList()); }
 }

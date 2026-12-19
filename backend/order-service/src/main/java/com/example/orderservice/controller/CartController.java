@@ -1,13 +1,12 @@
 package com.example.orderservice.controller;
 
-import com.example.orderservice.entity.Cart;
-import com.example.orderservice.entity.CartItem;
+import com.example.orderservice.dto.CartItemRequest;
+import com.example.orderservice.dto.CartQuantityRequest;
+import com.example.orderservice.dto.CartResponse;
 import com.example.orderservice.service.CartService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/carts/customer/{customerId}")
@@ -20,29 +19,25 @@ public class CartController {
     }
 
     @GetMapping
-    public Cart getCart(@PathVariable Long customerId) {
-        return service.getOrCreate(customerId);
+    public CartResponse getCart(@PathVariable Long customerId) {
+        return CartResponse.from(service.getOrCreate(customerId));
     }
 
     @PostMapping("/items")
-    public Cart addItem(@PathVariable Long customerId, @Valid @RequestBody CartItem item) {
-        return service.addItem(customerId, item);
+    public CartResponse addItem(@PathVariable Long customerId, @Valid @RequestBody CartItemRequest item) {
+        return CartResponse.from(service.addItem(customerId, item.toEntity()));
     }
 
     // body: {"quantity": 3}
     @PutMapping("/items/{itemId}")
-    public Cart updateQuantity(@PathVariable Long customerId, @PathVariable Long itemId,
-                               @RequestBody Map<String, Integer> body) {
-        Integer quantity = body.get("quantity");
-        if (quantity == null) {
-            throw new IllegalArgumentException("Thiếu trường quantity");
-        }
-        return service.updateQuantity(customerId, itemId, quantity);
+    public CartResponse updateQuantity(@PathVariable Long customerId, @PathVariable Long itemId,
+                               @Valid @RequestBody CartQuantityRequest body) {
+        return CartResponse.from(service.updateQuantity(customerId, itemId, body.quantity()));
     }
 
     @DeleteMapping("/items/{itemId}")
-    public Cart removeItem(@PathVariable Long customerId, @PathVariable Long itemId) {
-        return service.removeItem(customerId, itemId);
+    public CartResponse removeItem(@PathVariable Long customerId, @PathVariable Long itemId) {
+        return CartResponse.from(service.removeItem(customerId, itemId));
     }
 
     @DeleteMapping
