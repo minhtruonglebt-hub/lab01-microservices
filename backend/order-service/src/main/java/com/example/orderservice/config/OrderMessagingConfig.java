@@ -16,6 +16,12 @@ public class OrderMessagingConfig {
     public static final String EXCHANGE = "orders.events";
     public static final String ROUTING_KEY = "order.created";
     public static final String QUEUE = "notifications.order-created";
+    public static final String EMAIL_DEMO_QUEUE = "lab04.email.demo";
+
+    @Bean
+    public Queue emailDemoQueue() {
+        return QueueBuilder.durable(EMAIL_DEMO_QUEUE).build();
+    }
 
     @Bean
     public DirectExchange orderEventsExchange() {

@@ -1,5 +1,11 @@
 # Lab 03 – Cửa hàng đồ thể thao Sân Cỏ Sport
 
+Để so sánh Lab 04, gửi `POST http://localhost:8082/api/demo/order/sync` (khoảng 6 giây), `POST http://localhost:8082/api/demo/order` (khoảng 1 giây) và `POST http://localhost:8082/api/demo/order/message` (gửi String vào queue `lab04.email.demo`). Xem tên luồng trong terminal. Các endpoint này dùng để mô phỏng.
+
+Lab 04 bổ sung xử lý nền `@Async` tại `POST /api/demo/order` (Order Service, mô phỏng 1 giây xử lý đơn và 5 giây gửi email) và luồng sự kiện JSON RabbitMQ giữa Order Service và Notification Service. Sự kiện `OrderCreatedMessage` đi qua direct exchange `orders.events`, routing key `order.created`, queue durable `notifications.order-created`; Notification Service kiểm tra sự kiện và lưu một thông báo cho mỗi đơn. Order Service dùng transactional outbox và publisher confirm để thử gửi lại khi broker chưa xác nhận.
+
+RabbitMQ chạy bằng `docker compose -f compose.rabbitmq.yml up -d` (tài khoản mặc định `lab`/`lab`, Management UI `http://localhost:15672`). Tạo đơn qua `POST http://localhost:8082/api/orders` để kích hoạt luồng JSON. Để thử hàng đợi khi Consumer dừng, đặt `RABBITMQ_CONSUMER_ENABLED=false` trong môi trường Notification Service, khởi động lại dịch vụ và gửi đơn; bật lại `true` rồi khởi động lại để xử lý các message đang chờ. Endpoint demo `POST http://localhost:8082/api/demo/order` mô phỏng xử lý `@Async` riêng, không tạo dữ liệu đơn hàng thật.
+
 Xem [CHECKLIST.md](CHECKLIST.md) để theo dõi tiến độ và [LAB03.md](LAB03.md) để đối chiếu câu A–E của Lab 03.
 
 Ứng dụng quản lý cửa hàng bán bóng đá, giày, áo đấu và phụ kiện thể thao. Gồm Product Service, Order Service, Notification Service và giao diện React/Vite.
